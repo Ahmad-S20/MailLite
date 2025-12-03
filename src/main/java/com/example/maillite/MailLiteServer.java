@@ -394,18 +394,33 @@ public class MailLiteServer extends JFrame {
 
             SimpleDateFormat timeFormat = new SimpleDateFormat("HH.mm");
 
+            // First, add all ONLINE users (in activeClients)
+            for (Map.Entry<String, ClientHandler> entry : activeClients.entrySet()) {
+                User user = users.get(entry.getKey());
+                if (user != null) {
+                    String status = user.status;
+                    String lastSeen = user.lastSeen > 0 ? timeFormat.format(new Date(user.lastSeen)) : "-";
+
+                    onlineUsersModel.addRow(new Object[]{
+                            entry.getKey(),
+                            status,
+                            lastSeen
+                    });
+                }
+            }
+
+            // Then, add all OFFLINE users (not in activeClients)
             for (Map.Entry<String, User> entry : users.entrySet()) {
-                User user = entry.getValue();
-                boolean isOnline = activeClients.containsKey(entry.getKey());
+                if (!activeClients.containsKey(entry.getKey())) {
+                    User user = entry.getValue();
+                    String lastSeen = user.lastSeen > 0 ? timeFormat.format(new Date(user.lastSeen)) : "-";
 
-                String status = isOnline ? user.status : "Offline";
-                String lastSeen = user.lastSeen > 0 ? timeFormat.format(new Date(user.lastSeen)) : "-";
-
-                onlineUsersModel.addRow(new Object[]{
-                        entry.getKey(),
-                        status,
-                        lastSeen
-                });
+                    onlineUsersModel.addRow(new Object[]{
+                            entry.getKey(),
+                            "Offline",
+                            lastSeen
+                    });
+                }
             }
         });
     }
@@ -631,7 +646,7 @@ public class MailLiteServer extends JFrame {
             User u = users.get(user);
             if (u != null && u.password.equals(pass)) {
                 username = user;
-                u.status = "Active";
+                u.status = "Active";  // Start as Active
                 u.ip = socket.getInetAddress().getHostAddress();
                 u.lastSeen = System.currentTimeMillis();
                 u.lastLogin = System.currentTimeMillis();

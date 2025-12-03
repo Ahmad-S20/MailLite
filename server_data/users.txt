@@ -2,3 +2,4 @@ bob|pass456
 alice|pass123
 baker|123
 ahmad|123
+hazem|123

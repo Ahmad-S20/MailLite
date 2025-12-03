@@ -6,13 +6,12 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
 import javax.swing.*;
-import javax.swing.Timer;
 import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.*;
 
 public class MailLiteClient extends JFrame {
-    private static final String SERVER_HOST = "192.168.1.100"; // Change to your server IP
+    private static final String SERVER_HOST = "localhost"; // Change to your server IP
     private static final int SERVER_PORT = 5000;
     private int udpPort = 0; // 0 = random available port
 
@@ -25,7 +24,7 @@ public class MailLiteClient extends JFrame {
     private long loginTime;
     private long lastLoginTime;
     private String currentStatus = "ACTIVE";
-    private Timer idleTimer;
+    private javax.swing.Timer idleTimer;
     private long lastActivityTime;
 
     // GUI Components
@@ -364,49 +363,59 @@ public class MailLiteClient extends JFrame {
     private void startIdleTimer() {
         lastActivityTime = System.currentTimeMillis();
 
-        // Monitor activity - but throttle to avoid lag
+        // Monitor keyboard activity - throttled
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
-            // Only update every 5 seconds to avoid lag
-            long now = System.currentTimeMillis();
-            if (now - lastActivityTime > 5000) {
+            if (e.getID() == KeyEvent.KEY_PRESSED) {
                 resetIdleTimer();
             }
             return false;
         });
 
-        addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                resetIdleTimer();
+        // Monitor mouse movement with a global listener
+        Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
+            if (event instanceof MouseEvent) {
+                MouseEvent mouseEvent = (MouseEvent) event;
+                if (mouseEvent.getID() == MouseEvent.MOUSE_MOVED ||
+                        mouseEvent.getID() == MouseEvent.MOUSE_CLICKED ||
+                        mouseEvent.getID() == MouseEvent.MOUSE_PRESSED) {
+                    resetIdleTimer();
+                }
             }
-        });
+        }, AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
 
-        // Check idle every 10 seconds (not 5)
-        idleTimer = new Timer(10000, e -> checkIdle());
+        // Check idle every 5 seconds
+        idleTimer = new javax.swing.Timer(5000, e -> checkIdle());
         idleTimer.start();
     }
 
     private void resetIdleTimer() {
-        lastActivityTime = System.currentTimeMillis();
-        if (socket != null && !socket.isClosed() && currentStatus.equals("AWAY")) {
-            currentStatus = "ACTIVE";
-            statusCombo.setSelectedItem("ACTIVE");
-            // Immediately send to server
-            sendCommand("SETSTAT ACTIVE");
-            log("Status changed to ACTIVE (activity detected)");
-            // Immediately refresh online users
-            new Thread(() -> refreshOnlineUsers()).start();
+        long now = System.currentTimeMillis();
+        // Only update if it's been at least 1 second since last update (throttle)
+        if (now - lastActivityTime > 1000) {
+            lastActivityTime = now;
+
+            // If coming back from AWAY, change to ACTIVE
+            if (socket != null && !socket.isClosed() && currentStatus.equals("AWAY")) {
+                currentStatus = "ACTIVE";
+                SwingUtilities.invokeLater(() -> statusCombo.setSelectedItem("ACTIVE"));
+                sendCommand("SETSTAT ACTIVE");
+                log("Status changed to ACTIVE (activity detected)");
+                new Thread(() -> refreshOnlineUsers()).start();
+            }
         }
     }
 
     private void checkIdle() {
         if (socket != null && !socket.isClosed()) {
-            long idleSeconds = (System.currentTimeMillis() - lastActivityTime) / 1000;
-            if (idleSeconds > 3000 && !currentStatus.equals("AWAY")) {
+            long idleMillis = System.currentTimeMillis() - lastActivityTime;
+            long idleSeconds = idleMillis / 1000;
+
+            // Change to AWAY after 60 seconds (1 minute) of inactivity
+            if (idleSeconds >= 60 && !currentStatus.equals("AWAY")) {
                 currentStatus = "AWAY";
-                statusCombo.setSelectedItem("AWAY");
+                SwingUtilities.invokeLater(() -> statusCombo.setSelectedItem("AWAY"));
                 sendCommand("SETSTAT AWAY");
-                log("Auto-away after 30s idle");
-                // Immediately refresh online users
+                log("Auto-away after 60s idle");
                 new Thread(() -> refreshOnlineUsers()).start();
             }
         }
@@ -510,7 +519,7 @@ public class MailLiteClient extends JFrame {
     }
 
     private void startStatusUpdateTimer() {
-        Timer timer = new Timer(5000, e -> {
+        javax.swing.Timer timer = new javax.swing.Timer(5000, e -> {
             updateStatus();
             // Auto-refresh online users every 5 seconds
             new Thread(() -> refreshOnlineUsers()).start();
