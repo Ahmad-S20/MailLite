@@ -57,6 +57,13 @@ public class MailLiteClient extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
+        // Set modern look and feel
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            // Use default if system look fails
+        }
+
         // Login Panel
         loginPanel = createLoginPanel();
 
@@ -71,42 +78,87 @@ public class MailLiteClient extends JFrame {
 
     private JPanel createLoginPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(new Color(245, 247, 250));
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.insets = new Insets(8, 8, 8, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel titleLabel = new JLabel("MailLite Login");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        // Title with icon
+        JLabel titleLabel = new JLabel("📧 MailLite");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 32));
+        titleLabel.setForeground(new Color(41, 98, 255));
         gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
         panel.add(titleLabel, gbc);
 
+        JLabel subtitleLabel = new JLabel("Secure Email Communication");
+        subtitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        subtitleLabel.setForeground(new Color(100, 100, 100));
+        gbc.gridy = 1;
+        panel.add(subtitleLabel, gbc);
+
+        // Add spacing
+        gbc.gridy = 2;
+        panel.add(Box.createVerticalStrut(20), gbc);
+
         gbc.gridwidth = 1;
-        gbc.gridy++;
-        panel.add(new JLabel("Server:"), gbc);
+        gbc.gridy = 3;
+        JLabel serverLabel = new JLabel("Server:");
+        serverLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        panel.add(serverLabel, gbc);
         gbc.gridx = 1;
         serverField = new JTextField(SERVER_HOST, 20);
+        serverField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        serverField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         panel.add(serverField, gbc);
 
-        gbc.gridx = 0; gbc.gridy++;
-        panel.add(new JLabel("Port:"), gbc);
+        gbc.gridx = 0; gbc.gridy = 4;
+        JLabel portLabel = new JLabel("Port:");
+        portLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        panel.add(portLabel, gbc);
         gbc.gridx = 1;
         portField = new JTextField(String.valueOf(SERVER_PORT), 20);
+        portField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        portField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         panel.add(portField, gbc);
 
-        gbc.gridx = 0; gbc.gridy++;
-        panel.add(new JLabel("Username:"), gbc);
+        gbc.gridx = 0; gbc.gridy = 5;
+        JLabel usernameLabel = new JLabel("Username:");
+        usernameLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        panel.add(usernameLabel, gbc);
         gbc.gridx = 1;
         usernameField = new JTextField(20);
+        usernameField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        usernameField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         panel.add(usernameField, gbc);
 
-        gbc.gridx = 0; gbc.gridy++;
-        panel.add(new JLabel("Password:"), gbc);
+        gbc.gridx = 0; gbc.gridy = 6;
+        JLabel passwordLabel = new JLabel("Password:");
+        passwordLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        panel.add(passwordLabel, gbc);
         gbc.gridx = 1;
         passwordField = new JPasswordField(20);
+        passwordField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        passwordField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         panel.add(passwordField, gbc);
 
-        gbc.gridx = 0; gbc.gridy++; gbc.gridwidth = 2;
+        gbc.gridx = 0; gbc.gridy = 7; gbc.gridwidth = 2;
+        gbc.insets = new Insets(20, 8, 8, 8);
         loginBtn = new JButton("Login");
+        loginBtn.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        loginBtn.setBackground(new Color(41, 98, 255));
+        loginBtn.setForeground(Color.WHITE);
+        loginBtn.setFocusPainted(false);
+        loginBtn.setBorderPainted(false);
+        loginBtn.setPreferredSize(new Dimension(200, 40));
+        loginBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         loginBtn.addActionListener(e -> login());
         panel.add(loginBtn, gbc);
 
@@ -160,17 +212,40 @@ public class MailLiteClient extends JFrame {
 
         // Center panel - Message folders
         JPanel centerPanel = new JPanel(new BorderLayout());
+        centerPanel.setBackground(Color.WHITE);
+        centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         // Search panel
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.add(new JLabel("Search:"));
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        searchPanel.setBackground(Color.WHITE);
+        JLabel searchLabel = new JLabel("🔍");
+        searchLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        searchPanel.add(searchLabel);
         searchField = new JTextField(20);
+        searchField.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        searchField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         searchField.addActionListener(e -> performSearch());
         searchPanel.add(searchField);
+
         JButton searchBtn = new JButton("Search");
+        searchBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        searchBtn.setBackground(new Color(41, 98, 255));
+        searchBtn.setForeground(Color.WHITE);
+        searchBtn.setFocusPainted(false);
+        searchBtn.setBorderPainted(false);
+        searchBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         searchBtn.addActionListener(e -> performSearch());
         searchPanel.add(searchBtn);
+
         JButton clearBtn = new JButton("Clear");
+        clearBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        clearBtn.setBackground(new Color(108, 117, 125));
+        clearBtn.setForeground(Color.WHITE);
+        clearBtn.setFocusPainted(false);
+        clearBtn.setBorderPainted(false);
+        clearBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         clearBtn.addActionListener(e -> {
             searchField.setText("");
             refreshCurrentFolder();
@@ -180,6 +255,8 @@ public class MailLiteClient extends JFrame {
 
         // Folder tabs
         folderTabs = new JTabbedPane();
+        folderTabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        folderTabs.setBackground(Color.WHITE);
 
         // Inbox
         String[] cols = {"ID", "From", "Subject", "Date", "Size"};
@@ -189,8 +266,9 @@ public class MailLiteClient extends JFrame {
         inboxTable = new JTable(inboxModel);
         setupMessageTable(inboxTable);
         JScrollPane inboxScroll = new JScrollPane(inboxTable);
+        inboxScroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1));
         JPanel inboxPanel = createFolderPanel(inboxScroll, inboxTable, "inbox");
-        folderTabs.addTab("Inbox", inboxPanel);
+        folderTabs.addTab("📥 Inbox", inboxPanel);
 
         // Sent
         sentModel = new DefaultTableModel(cols, 0) {
@@ -199,8 +277,9 @@ public class MailLiteClient extends JFrame {
         sentTable = new JTable(sentModel);
         setupMessageTable(sentTable);
         JScrollPane sentScroll = new JScrollPane(sentTable);
+        sentScroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1));
         JPanel sentPanel = createFolderPanel(sentScroll, sentTable, "sent");
-        folderTabs.addTab("Sent", sentPanel);
+        folderTabs.addTab("📤 Sent", sentPanel);
 
         // Archive
         archiveModel = new DefaultTableModel(cols, 0) {
@@ -209,23 +288,37 @@ public class MailLiteClient extends JFrame {
         archiveTable = new JTable(archiveModel);
         setupMessageTable(archiveTable);
         JScrollPane archiveScroll = new JScrollPane(archiveTable);
+        archiveScroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1));
         JPanel archivePanel = createFolderPanel(archiveScroll, archiveTable, "archive");
-        folderTabs.addTab("Archive", archivePanel);
+        folderTabs.addTab("📦 Archive", archivePanel);
 
         folderTabs.addChangeListener(e -> refreshCurrentFolder());
 
         // Message reading pane
         JPanel readPanel = new JPanel(new BorderLayout());
-        readPanel.setBorder(BorderFactory.createTitledBorder("Message Content"));
+        readPanel.setBackground(Color.WHITE);
+        readPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)));
+
+        JLabel readTitle = new JLabel("📧 Message Content");
+        readTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        readTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        readPanel.add(readTitle, BorderLayout.NORTH);
+
         messageBodyArea = new JTextArea();
         messageBodyArea.setEditable(false);
         messageBodyArea.setLineWrap(true);
         messageBodyArea.setWrapStyleWord(true);
+        messageBodyArea.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        messageBodyArea.setBackground(new Color(250, 250, 250));
         JScrollPane msgScroll = new JScrollPane(messageBodyArea);
+        msgScroll.setBorder(null);
         readPanel.add(msgScroll, BorderLayout.CENTER);
 
         JSplitPane centerSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, folderTabs, readPanel);
         centerSplit.setDividerLocation(300);
+        centerSplit.setBorder(null);
         centerPanel.add(centerSplit, BorderLayout.CENTER);
 
         panel.add(centerPanel, BorderLayout.CENTER);
@@ -233,40 +326,100 @@ public class MailLiteClient extends JFrame {
         // Right panel - Compose
         JPanel rightPanel = new JPanel(new BorderLayout());
         rightPanel.setPreferredSize(new Dimension(350, 0));
-        rightPanel.setBorder(BorderFactory.createTitledBorder("Compose Message"));
+        rightPanel.setBackground(new Color(248, 249, 250));
+        rightPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 1, 0, 0, new Color(220, 220, 220)),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)));
+
+        JLabel composeTitle = new JLabel("✉️ Compose Message");
+        composeTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        composeTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 15, 0));
+        rightPanel.add(composeTitle, BorderLayout.NORTH);
 
         JPanel composeFields = new JPanel(new GridBagLayout());
+        composeFields.setBackground(new Color(248, 249, 250));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(3, 3, 3, 3);
+        gbc.insets = new Insets(5, 5, 5, 5);
 
         gbc.gridx = 0; gbc.gridy = 0;
-        composeFields.add(new JLabel("To:"), gbc);
+        gbc.weightx = 0;
+        JLabel toLabel = new JLabel("To:");
+        toLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        composeFields.add(toLabel, gbc);
         gbc.gridx = 1;
+        gbc.weightx = 1;
         composeToField = new JTextField();
+        composeToField.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         composeToField.setPreferredSize(new Dimension(250, 30));
+        composeToField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         composeFields.add(composeToField, gbc);
 
         gbc.gridx = 0; gbc.gridy = 1;
-        composeFields.add(new JLabel("Subject:"), gbc);
+        gbc.weightx = 0;
+        JLabel subjLabel = new JLabel("Subject:");
+        subjLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        composeFields.add(subjLabel, gbc);
         gbc.gridx = 1;
+        gbc.weightx = 1;
         composeSubjectField = new JTextField();
+        composeSubjectField.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         composeSubjectField.setPreferredSize(new Dimension(250, 30));
+        composeSubjectField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         composeFields.add(composeSubjectField, gbc);
 
-        rightPanel.add(composeFields, BorderLayout.NORTH);
+        JPanel fieldsWrapper = new JPanel(new BorderLayout());
+        fieldsWrapper.setBackground(new Color(248, 249, 250));
+        fieldsWrapper.add(composeFields, BorderLayout.NORTH);
+        rightPanel.add(fieldsWrapper, BorderLayout.NORTH);
+
+        JPanel bodyPanel = new JPanel(new BorderLayout());
+        bodyPanel.setBackground(new Color(248, 249, 250));
+        bodyPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+
+        JLabel bodyLabel = new JLabel("Message:");
+        bodyLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        bodyLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 5, 0));
+        bodyPanel.add(bodyLabel, BorderLayout.NORTH);
 
         composeBodyArea = new JTextArea();
         composeBodyArea.setLineWrap(true);
         composeBodyArea.setWrapStyleWord(true);
+        composeBodyArea.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        composeBodyArea.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(8, 8, 8, 8)));
         JScrollPane composeScroll = new JScrollPane(composeBodyArea);
-        rightPanel.add(composeScroll, BorderLayout.CENTER);
+        composeScroll.setBorder(null);
+        bodyPanel.add(composeScroll, BorderLayout.CENTER);
+        rightPanel.add(bodyPanel, BorderLayout.CENTER);
 
-        JPanel composeButtons = new JPanel(new FlowLayout());
-        JButton sendBtn = new JButton("Send");
+        JPanel composeButtons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        composeButtons.setBackground(new Color(248, 249, 250));
+
+        JButton sendBtn = new JButton("📤 Send");
+        sendBtn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        sendBtn.setBackground(new Color(40, 167, 69));
+        sendBtn.setForeground(Color.WHITE);
+        sendBtn.setFocusPainted(false);
+        sendBtn.setBorderPainted(false);
+        sendBtn.setPreferredSize(new Dimension(120, 35));
+        sendBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         sendBtn.addActionListener(e -> sendMessage());
         composeButtons.add(sendBtn);
-        JButton clearComposeBtn = new JButton("Clear");
+
+        JButton clearComposeBtn = new JButton("🗑️ Clear");
+        clearComposeBtn.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        clearComposeBtn.setBackground(new Color(108, 117, 125));
+        clearComposeBtn.setForeground(Color.WHITE);
+        clearComposeBtn.setFocusPainted(false);
+        clearComposeBtn.setBorderPainted(false);
+        clearComposeBtn.setPreferredSize(new Dimension(120, 35));
+        clearComposeBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         clearComposeBtn.addActionListener(e -> clearCompose());
         composeButtons.add(clearComposeBtn);
         rightPanel.add(composeButtons, BorderLayout.SOUTH);
@@ -275,25 +428,50 @@ public class MailLiteClient extends JFrame {
 
         // Status bar
         statusLabel = new JLabel(" Not connected");
-        statusLabel.setBorder(BorderFactory.createEtchedBorder());
+        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        statusLabel.setBackground(new Color(248, 249, 250));
+        statusLabel.setOpaque(true);
+        statusLabel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(220, 220, 220)),
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
         panel.add(statusLabel, BorderLayout.SOUTH);
 
         // Logs (bottom)
         JPanel logPanel = new JPanel(new BorderLayout());
-        logPanel.setBorder(BorderFactory.createTitledBorder("Activity Log"));
+        logPanel.setBackground(Color.WHITE);
+        logPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         logPanel.setPreferredSize(new Dimension(0, 150));
+
+        JLabel logTitle = new JLabel("📋 Activity Log");
+        logTitle.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        logTitle.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
+        logPanel.add(logTitle, BorderLayout.NORTH);
+
         logArea = new JTextArea();
         logArea.setEditable(false);
-        logArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        logArea.setFont(new Font("Consolas", Font.PLAIN, 11));
+        logArea.setBackground(new Color(250, 250, 250));
         JScrollPane logScroll = new JScrollPane(logArea);
+        logScroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1));
         logPanel.add(logScroll, BorderLayout.CENTER);
 
-        JButton exportLogBtn = new JButton("Export Log");
+        JButton exportLogBtn = new JButton("💾 Export Log");
+        exportLogBtn.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        exportLogBtn.setBackground(new Color(240, 240, 240));
+        exportLogBtn.setFocusPainted(false);
+        exportLogBtn.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 10, 5, 10)));
+        exportLogBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         exportLogBtn.addActionListener(e -> exportLog());
-        logPanel.add(exportLogBtn, BorderLayout.SOUTH);
+        JPanel exportPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        exportPanel.setBackground(Color.WHITE);
+        exportPanel.add(exportLogBtn);
+        logPanel.add(exportPanel, BorderLayout.SOUTH);
 
         JSplitPane mainSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, panel, logPanel);
         mainSplit.setDividerLocation(600);
+        mainSplit.setBorder(null);
 
         JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.add(mainSplit, BorderLayout.CENTER);
@@ -303,23 +481,51 @@ public class MailLiteClient extends JFrame {
 
     private JPanel createFolderPanel(JScrollPane scroll, JTable table, String folder) {
         JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(Color.WHITE);
         panel.add(scroll, BorderLayout.CENTER);
 
-        JPanel buttons = new JPanel(new FlowLayout());
-        JButton refreshBtn = new JButton("Refresh");
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        buttons.setBackground(Color.WHITE);
+
+        JButton refreshBtn = new JButton("🔄 Refresh");
+        refreshBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        refreshBtn.setBackground(new Color(240, 240, 240));
+        refreshBtn.setFocusPainted(false);
+        refreshBtn.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 12, 5, 12)));
+        refreshBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         refreshBtn.addActionListener(e -> refreshCurrentFolder());
         buttons.add(refreshBtn);
 
         if (folder.equals("inbox")) {
-            JButton archiveBtn = new JButton("Archive");
+            JButton archiveBtn = new JButton("📦 Archive");
+            archiveBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            archiveBtn.setBackground(new Color(255, 193, 7));
+            archiveBtn.setForeground(Color.WHITE);
+            archiveBtn.setFocusPainted(false);
+            archiveBtn.setBorderPainted(false);
+            archiveBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             archiveBtn.addActionListener(e -> archiveSelected());
             buttons.add(archiveBtn);
 
-            JButton exportBtn = new JButton("Export History");
+            JButton exportBtn = new JButton("💾 Export");
+            exportBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            exportBtn.setBackground(new Color(23, 162, 184));
+            exportBtn.setForeground(Color.WHITE);
+            exportBtn.setFocusPainted(false);
+            exportBtn.setBorderPainted(false);
+            exportBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             exportBtn.addActionListener(e -> exportHistory());
             buttons.add(exportBtn);
         } else if (folder.equals("archive")) {
-            JButton restoreBtn = new JButton("Restore");
+            JButton restoreBtn = new JButton("↩️ Restore");
+            restoreBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            restoreBtn.setBackground(new Color(40, 167, 69));
+            restoreBtn.setForeground(Color.WHITE);
+            restoreBtn.setFocusPainted(false);
+            restoreBtn.setBorderPainted(false);
+            restoreBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             restoreBtn.addActionListener(e -> restoreSelected());
             buttons.add(restoreBtn);
         }
@@ -330,6 +536,14 @@ public class MailLiteClient extends JFrame {
 
     private void setupMessageTable(JTable table) {
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        table.setRowHeight(32);
+        table.setShowGrid(false);
+        table.setIntercellSpacing(new Dimension(0, 1));
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        table.getTableHeader().setBackground(new Color(230, 232, 235));
+        table.getTableHeader().setForeground(new Color(50, 50, 50));
+
         table.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
@@ -342,12 +556,25 @@ public class MailLiteClient extends JFrame {
             public Component getTableCellRendererComponent(JTable table, Object value,
                                                            boolean isSelected, boolean hasFocus, int row, int column) {
                 Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (!isSelected && column == 1) {
-                    String from = (String) table.getValueAt(row, 1);
-                    c.setBackground(getSenderColor(from));
-                } else if (!isSelected) {
-                    c.setBackground(Color.WHITE);
+
+                if (isSelected) {
+                    c.setBackground(new Color(184, 207, 229));
+                    c.setForeground(Color.BLACK);
+                } else {
+                    if (column == 1) { // From column
+                        String from = (String) table.getValueAt(row, 1);
+                        c.setBackground(getSenderColor(from));
+                        c.setForeground(Color.BLACK);
+                    } else {
+                        c.setBackground(Color.WHITE);
+                        c.setForeground(Color.BLACK);
+                    }
                 }
+
+                if (c instanceof JLabel) {
+                    ((JLabel) c).setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
+                }
+
                 return c;
             }
         });

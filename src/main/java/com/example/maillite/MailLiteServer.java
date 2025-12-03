@@ -31,11 +31,11 @@ public class MailLiteServer extends JFrame {
     private DefaultTableModel onlineUsersModel;
     private JTable onlineUsersTable;
     private JButton startServerBtn, stopServerBtn, addUserBtn, removeUserBtn;
-    private JTextField cleanupDaysField, udpPortField;
+    private JTextField cleanupMinutesField, udpPortField;
     private JButton saveConfigBtn;
 
     private volatile boolean running = false;
-    private int cleanupDays = 30;
+    private int cleanupMinutes = 2; // MINUTES for testing (was days)
     private Timer cleanupTimer;
     private Timer onlineUsersRefreshTimer;
 
@@ -110,58 +110,102 @@ public class MailLiteServer extends JFrame {
 
         // Right Panel - Logs and Configuration
         JPanel rightPanel = new JPanel(new BorderLayout(5, 5));
+        rightPanel.setBackground(new Color(248, 249, 250));
 
         // Logs Panel
-        JPanel logsPanel = new JPanel(new BorderLayout());
-        logsPanel.setBorder(BorderFactory.createTitledBorder("Logs"));
+        JPanel logsPanel = new JPanel(new BorderLayout(5, 5));
+        logsPanel.setBackground(Color.WHITE);
+        logsPanel.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1));
+
+        JLabel logsTitle = new JLabel("📋 Server Logs");
+        logsTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        logsTitle.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        logsTitle.setBackground(Color.WHITE);
+        logsTitle.setOpaque(true);
+        logsPanel.add(logsTitle, BorderLayout.NORTH);
 
         logArea = new JTextArea();
         logArea.setEditable(false);
-        logArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        logArea.setFont(new Font("Consolas", Font.PLAIN, 12));
         logArea.setBackground(new Color(250, 250, 250));
+        logArea.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         JScrollPane logScroll = new JScrollPane(logArea);
         logScroll.setPreferredSize(new Dimension(0, 350));
+        logScroll.setBorder(null);
         logsPanel.add(logScroll, BorderLayout.CENTER);
 
         rightPanel.add(logsPanel, BorderLayout.CENTER);
 
         // Configuration Panel
         JPanel configPanel = new JPanel(new GridBagLayout());
-        configPanel.setBorder(BorderFactory.createTitledBorder("Configuration"));
+        configPanel.setBackground(Color.WHITE);
+        configPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)));
         configPanel.setPreferredSize(new Dimension(0, 180));
 
+        JLabel configTitle = new JLabel("⚙️ Configuration");
+        configTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
+
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(0, 0, 15, 0);
+        configPanel.add(configTitle, gbc);
+
+        gbc.gridwidth = 1;
         gbc.insets = new Insets(8, 10, 8, 10);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         // Cleanup Days
-        gbc.gridx = 0; gbc.gridy = 0;
+        gbc.gridx = 0; gbc.gridy = 1;
         gbc.weightx = 0;
-        configPanel.add(new JLabel("Cleanup Days:"), gbc);
+        JLabel cleanupLabel = new JLabel("Cleanup (Minutes):");
+        cleanupLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        configPanel.add(cleanupLabel, gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1;
-        cleanupDaysField = new JTextField(String.valueOf(cleanupDays), 10);
-        configPanel.add(cleanupDaysField, gbc);
+        cleanupMinutesField = new JTextField(String.valueOf(cleanupMinutes), 10);
+        cleanupMinutesField.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cleanupMinutesField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
+        configPanel.add(cleanupMinutesField, gbc);
 
         // UDP Port
-        gbc.gridx = 0; gbc.gridy = 1;
+        gbc.gridx = 0; gbc.gridy = 2;
         gbc.weightx = 0;
-        configPanel.add(new JLabel("UDP Port:"), gbc);
+        JLabel udpLabel = new JLabel("UDP Port:");
+        udpLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        configPanel.add(udpLabel, gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1;
         udpPortField = new JTextField("10000", 10);
+        udpPortField.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         udpPortField.setEditable(false);
+        udpPortField.setBackground(new Color(240, 240, 240));
+        udpPortField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         configPanel.add(udpPortField, gbc);
 
         // Save Button
-        gbc.gridx = 0; gbc.gridy = 2;
+        gbc.gridx = 0; gbc.gridy = 3;
         gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.EAST;
         gbc.fill = GridBagConstraints.NONE;
-        saveConfigBtn = new JButton("Save");
+        gbc.insets = new Insets(15, 10, 5, 10);
+        saveConfigBtn = new JButton("💾 Save");
+        saveConfigBtn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        saveConfigBtn.setBackground(new Color(40, 167, 69));
+        saveConfigBtn.setForeground(Color.WHITE);
+        saveConfigBtn.setFocusPainted(false);
+        saveConfigBtn.setBorderPainted(false);
+        saveConfigBtn.setPreferredSize(new Dimension(100, 35));
+        saveConfigBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         saveConfigBtn.addActionListener(e -> saveConfig());
         configPanel.add(saveConfigBtn, gbc);
 
@@ -192,12 +236,12 @@ public class MailLiteServer extends JFrame {
             try (BufferedReader br = new BufferedReader(new FileReader(configFile))) {
                 String line;
                 while ((line = br.readLine()) != null) {
-                    if (line.startsWith("CLEANUP_DAYS=")) {
-                        cleanupDays = Integer.parseInt(line.substring(13));
-                        cleanupDaysField.setText(String.valueOf(cleanupDays));
+                    if (line.startsWith("CLEANUP_MINUTES=")) {
+                        cleanupMinutes = Integer.parseInt(line.substring(16));
+                        cleanupMinutesField.setText(String.valueOf(cleanupMinutes));
                     }
                 }
-                log("Configuration loaded");
+                log("Configuration loaded: Cleanup = " + cleanupMinutes + " minutes");
             } catch (IOException e) {
                 log("Error loading config: " + e.getMessage());
             }
@@ -208,10 +252,10 @@ public class MailLiteServer extends JFrame {
         try {
             new File(DATA_DIR).mkdirs();
             try (PrintWriter pw = new PrintWriter(new FileWriter(CONFIG_FILE))) {
-                cleanupDays = Integer.parseInt(cleanupDaysField.getText().trim());
-                pw.println("CLEANUP_DAYS=" + cleanupDays);
-                log("Configuration saved: Cleanup days = " + cleanupDays);
-                JOptionPane.showMessageDialog(this, "Configuration saved successfully!",
+                cleanupMinutes = Integer.parseInt(cleanupMinutesField.getText().trim());
+                pw.println("CLEANUP_MINUTES=" + cleanupMinutes);
+                log("Configuration saved: Cleanup = " + cleanupMinutes + " minutes");
+                JOptionPane.showMessageDialog(this, "Configuration saved successfully!\nArchived messages will be deleted after " + cleanupMinutes + " minutes.",
                         "Success", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (NumberFormatException e) {
@@ -351,15 +395,18 @@ public class MailLiteServer extends JFrame {
     }
 
     private void startCleanupTimer() {
-        cleanupTimer = new Timer(60000, e -> performCleanup()); // Check every minute
+        // Check every 30 seconds for cleanup
+        cleanupTimer = new Timer(30000, e -> performCleanup());
         cleanupTimer.start();
+        log("Cleanup timer started (checks every 30 seconds)");
     }
 
     private void performCleanup() {
         if (!running) return;
 
         int deletedCount = 0;
-        long cutoffTime = System.currentTimeMillis() - (cleanupDays * 24L * 60 * 60 * 1000);
+        // Calculate cutoff time: current time - cleanup minutes
+        long cutoffTime = System.currentTimeMillis() - (cleanupMinutes * 60L * 1000);
 
         for (Map.Entry<String, List<Message>> entry : mailboxes.entrySet()) {
             List<Message> messages = entry.getValue();
@@ -367,7 +414,10 @@ public class MailLiteServer extends JFrame {
 
             while (iterator.hasNext()) {
                 Message msg = iterator.next();
-                if (msg.isArchived && msg.timestamp < cutoffTime) {
+                // Delete if: (1) message is archived AND (2) archived time is older than cutoff
+                if (msg.isArchived && msg.archivedTime > 0 && msg.archivedTime < cutoffTime) {
+                    log("Deleting message ID " + msg.id + " from " + entry.getKey() +
+                            " (archived " + ((System.currentTimeMillis() - msg.archivedTime) / 60000) + " minutes ago)");
                     iterator.remove();
                     deletedCount++;
                 }
@@ -379,7 +429,7 @@ public class MailLiteServer extends JFrame {
         }
 
         if (deletedCount > 0) {
-            log("Cleanup: Deleted " + deletedCount + " archived messages older than " + cleanupDays + " days");
+            log("Cleanup: Deleted " + deletedCount + " archived messages older than " + cleanupMinutes + " minutes");
         }
     }
 
@@ -497,6 +547,7 @@ public class MailLiteServer extends JFrame {
                                 msg.subject = parts[3];
                                 msg.timestamp = Long.parseLong(parts[4]);
                                 msg.isArchived = parts.length > 5 && Boolean.parseBoolean(parts[5]);
+                                msg.archivedTime = parts.length > 6 ? Long.parseLong(parts[6]) : 0;
                                 body = new StringBuilder();
                                 messageIdCounter.set(Math.max(messageIdCounter.get(), msg.id + 1));
                             } else if (msg != null) {
@@ -524,7 +575,7 @@ public class MailLiteServer extends JFrame {
                 if (msgs != null) {
                     for (Message msg : msgs) {
                         pw.println("MSG:" + msg.id + "|" + msg.from + "|" + msg.to + "|" +
-                                msg.subject + "|" + msg.timestamp + "|" + msg.isArchived);
+                                msg.subject + "|" + msg.timestamp + "|" + msg.isArchived + "|" + msg.archivedTime);
                         pw.println(msg.body);
                     }
                 }
@@ -859,10 +910,11 @@ public class MailLiteServer extends JFrame {
 
                 if (msg != null) {
                     msg.isArchived = true;
-                    msg.archivedTime = System.currentTimeMillis(); // Track when archived
+                    msg.archivedTime = System.currentTimeMillis(); // Record WHEN archived
                     saveMailbox(username);
                     out.println("250 OK");
-                    log(username + " archived message " + msgId);
+                    log(username + " archived message " + msgId + " at " +
+                            new SimpleDateFormat("HH:mm:ss").format(new Date(msg.archivedTime)));
                 } else {
                     out.println("500 MESSAGE NOT FOUND");
                 }
