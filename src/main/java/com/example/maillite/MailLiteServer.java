@@ -14,6 +14,8 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+    //172.23.41.140
+
 public class MailLiteServer extends JFrame {
     private static final int TCP_PORT = 5000;
     private static final int MAX_MESSAGE_SIZE = 64 * 1024; // 64KB
@@ -24,7 +26,7 @@ public class MailLiteServer extends JFrame {
     private Map<String, User> users = new ConcurrentHashMap<>();
     private Map<String, ClientHandler> activeClients = new ConcurrentHashMap<>();
     private Map<String, List<Message>> mailboxes = new ConcurrentHashMap<>();
-    private AtomicInteger messageIdCounter = new AtomicInteger(1);
+    private AtomicInteger messageIdCounter = new AtomicInteger(1);  //thread-safe message ID generator.
     private ExecutorService threadPool = Executors.newCachedThreadPool();
 
     private JTextArea logArea;
@@ -35,7 +37,7 @@ public class MailLiteServer extends JFrame {
     private JButton saveConfigBtn;
 
     private volatile boolean running = false;
-    private int cleanupMinutes = 2; // MINUTES for testing (was days)
+    private int cleanupMinutes = 2; // MINUTES for testing
     private Timer cleanupTimer;
     private Timer onlineUsersRefreshTimer;
 
@@ -223,7 +225,7 @@ public class MailLiteServer extends JFrame {
     private void log(String message) {
         String timestamp = new SimpleDateFormat("HH:mm:ss").format(new Date());
         String logMsg = "[" + timestamp + "] " + message;
-        SwingUtilities.invokeLater(() -> {
+        SwingUtilities.invokeLater(() -> { // cause the Swing (JFrame, JButton, JTextArea…) is NOT thread-safe.
             logArea.append(logMsg + "\n");
             logArea.setCaretPosition(logArea.getDocument().getLength());
         });
@@ -414,7 +416,6 @@ public class MailLiteServer extends JFrame {
 
             while (iterator.hasNext()) {
                 Message msg = iterator.next();
-                // Delete if: (1) message is archived AND (2) archived time is older than cutoff
                 if (msg.isArchived && msg.archivedTime > 0 && msg.archivedTime < cutoffTime) {
                     log("Deleting message ID " + msg.id + " from " + entry.getKey() +
                             " (archived " + ((System.currentTimeMillis() - msg.archivedTime) / 60000) + " minutes ago)");
@@ -440,7 +441,7 @@ public class MailLiteServer extends JFrame {
 
     private void refreshOnlineUsersTable() {
         SwingUtilities.invokeLater(() -> {
-            onlineUsersModel.setRowCount(0);
+            onlineUsersModel.setRowCount(0); //Clear the table
 
             SimpleDateFormat timeFormat = new SimpleDateFormat("HH.mm");
 
@@ -459,7 +460,6 @@ public class MailLiteServer extends JFrame {
                 }
             }
 
-            // Then, add all OFFLINE users (not in activeClients)
             for (Map.Entry<String, User> entry : users.entrySet()) {
                 if (!activeClients.containsKey(entry.getKey())) {
                     User user = entry.getValue();
@@ -587,12 +587,12 @@ public class MailLiteServer extends JFrame {
 
     class ClientHandler implements Runnable {
         private Socket socket;
-        private BufferedReader in;
-        private PrintWriter out;
-        private String username;
+        private BufferedReader in;  // Reads client commands
+        private PrintWriter out;  // Sends responses to client
+        private String username; // UDP notifier (optional)
         private DatagramSocket udpSocket;
         private InetAddress clientAddr;
-        private int clientUdpPort;
+        private int clientUdpPort; // Client port for UDP notifications
 
         public ClientHandler(Socket socket) {
             this.socket = socket;

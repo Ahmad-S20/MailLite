@@ -589,16 +589,12 @@ public class MailLiteClient extends JFrame {
 
     private void startIdleTimer() {
         lastActivityTime = System.currentTimeMillis();
-
-        // Monitor keyboard activity - throttled
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
             if (e.getID() == KeyEvent.KEY_PRESSED) {
                 resetIdleTimer();
             }
             return false;
         });
-
-        // Monitor mouse movement with a global listener
         Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
             if (event instanceof MouseEvent) {
                 MouseEvent mouseEvent = (MouseEvent) event;
@@ -637,12 +633,12 @@ public class MailLiteClient extends JFrame {
             long idleMillis = System.currentTimeMillis() - lastActivityTime;
             long idleSeconds = idleMillis / 1000;
 
-            // Change to AWAY after 60 seconds (1 minute) of inactivity
-            if (idleSeconds >= 60 && !currentStatus.equals("AWAY")) {
+            // Change to AWAY after 30 seconds (1 minute) of inactivity
+            if (idleSeconds >= 25 && !currentStatus.equals("AWAY")) {
                 currentStatus = "AWAY";
                 SwingUtilities.invokeLater(() -> statusCombo.setSelectedItem("AWAY"));
                 sendCommand("SETSTAT AWAY");
-                log("Auto-away after 60s idle");
+                log("Auto-away after 30s idle");
                 new Thread(() -> refreshOnlineUsers()).start();
             }
         }
